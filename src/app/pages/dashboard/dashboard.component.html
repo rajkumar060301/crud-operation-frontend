@@ -1,0 +1,164 @@
+<main class="dashboard">
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Product operations</p>
+      <h1>Inventory dashboard</h1>
+    </div>
+    <button class="ghost-button" type="button" (click)="logout()">Logout</button>
+  </header>
+
+  <section class="stats">
+    <article>
+      <span>Total products</span>
+      <strong>{{ page().totalElements }}</strong>
+    </article>
+    <article>
+      <span>Visible stock</span>
+      <strong>{{ totalStock() }}</strong>
+    </article>
+    <article>
+      <span>Visible value</span>
+      <strong>{{ totalValue() | currency }}</strong>
+    </article>
+  </section>
+
+  @if (error()) {
+    <p class="alert error">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="alert notice">{{ notice() }}</p>
+  }
+
+  <section class="workspace">
+    <aside class="editor">
+      <h2>{{ formTitle() }}</h2>
+      <form [formGroup]="productForm" (ngSubmit)="saveProduct()">
+        <label>
+          Name
+          <input type="text" formControlName="name" placeholder="Laptop" />
+        </label>
+        <label>
+          Category
+          <input type="text" formControlName="category" placeholder="Electronics" />
+        </label>
+        <label>
+          Price
+          <input type="number" min="0" step="0.01" formControlName="price" />
+        </label>
+        <label>
+          Quantity
+          <input type="number" min="0" step="1" formControlName="quantity" />
+        </label>
+        <label class="wide">
+          Description
+          <textarea rows="4" formControlName="description" placeholder="High-performance laptop"></textarea>
+        </label>
+
+        <div class="form-actions">
+          <button class="primary-button" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Saving...' : selectedProductId() ? 'Update' : 'Create' }}
+          </button>
+          <button class="secondary-button" type="button" (click)="resetProductForm()">Clear</button>
+        </div>
+      </form>
+    </aside>
+
+    <section class="product-area">
+      <form class="filters" [formGroup]="filterForm" (ngSubmit)="search()">
+        <input type="search" formControlName="name" placeholder="Search name" />
+        <input type="search" formControlName="category" placeholder="Category" />
+        <input type="number" min="0" formControlName="minPrice" placeholder="Min price" />
+        <input type="number" min="0" formControlName="maxPrice" placeholder="Max price" />
+        <select formControlName="sortBy" aria-label="Sort by">
+          <option value="id">ID</option>
+          <option value="name">Name</option>
+          <option value="price">Price</option>
+          <option value="category">Category</option>
+          <option value="quantity">Quantity</option>
+        </select>
+        <select formControlName="direction" aria-label="Sort direction">
+          <option value="ASC">ASC</option>
+          <option value="DESC">DESC</option>
+        </select>
+        <button class="primary-button" type="submit">Apply</button>
+        <button class="secondary-button" type="button" (click)="clearFilters()">Reset</button>
+      </form>
+
+      <div class="table-shell">
+        @if (loading()) {
+          <div class="empty-state">Loading products...</div>
+        } @else if (page().empty) {
+          <div class="empty-state">No products found.</div>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Updated</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (product of page().content; track product.id) {
+                <tr>
+                  <td>
+                    <strong>{{ product.name }}</strong>
+                    <span>{{ product.description }}</span>
+                  </td>
+                  <td>{{ product.category }}</td>
+                  <td>{{ product.price | currency }}</td>
+                  <td>{{ product.quantity }}</td>
+                  <td>{{ product.updatedAt | date: 'mediumDate' }}</td>
+                  <td class="row-actions">
+                    <button type="button" class="icon-button" title="Edit" (click)="editProduct(product)">Edit</button>
+                    <button
+                      type="button"
+                      class="danger-button"
+                      [disabled]="deletingId() === product.id"
+                      (click)="deleteProduct(product)"
+                    >
+                      {{ deletingId() === product.id ? 'Deleting' : 'Delete' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+
+      <div class="mobile-list">
+        @for (product of page().content; track product.id) {
+          <article class="product-card">
+            <div>
+              <strong>{{ product.name }}</strong>
+              <span>{{ product.category }}</span>
+            </div>
+            <p>{{ product.description }}</p>
+            <div class="card-meta">
+              <span>{{ product.price | currency }}</span>
+              <span>Qty {{ product.quantity }}</span>
+            </div>
+            <div class="form-actions">
+              <button class="secondary-button" type="button" (click)="editProduct(product)">Edit</button>
+              <button class="danger-button" type="button" (click)="deleteProduct(product)">Delete</button>
+            </div>
+          </article>
+        }
+      </div>
+
+      <footer class="pager">
+        <button class="secondary-button" type="button" [disabled]="page().first || loading()" (click)="previousPage()">
+          Previous
+        </button>
+        <span>Page {{ page().number + 1 }} of {{ page().totalPages || 1 }}</span>
+        <button class="secondary-button" type="button" [disabled]="page().last || loading()" (click)="nextPage()">
+          Next
+        </button>
+      </footer>
+    </section>
+  </section>
+</main>

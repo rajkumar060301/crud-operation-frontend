@@ -1,0 +1,58 @@
+<main class="auth-page">
+  <section class="auth-panel">
+    <div class="brand">
+      <span class="mark">C</span>
+      <span>CRUD Console</span>
+    </div>
+
+    <div class="auth-copy">
+      <p class="eyebrow">Create account</p>
+      <h1>Register your API user</h1>
+      <p>Create a user, then sign in to receive the JWT used for protected product APIs.</p>
+    </div>
+
+    <form class="auth-card" [formGroup]="form" (ngSubmit)="submit()">
+      <label>
+        Full name
+        <input type="text" formControlName="name" placeholder="Test User" autocomplete="name" />
+      </label>
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <small>Name must be at least 2 characters.</small>
+      }
+
+      <label>
+        Email
+        <input type="email" formControlName="email" placeholder="test@example.com" autocomplete="email" />
+      </label>
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <small>Enter a valid email address.</small>
+      }
+
+      <label>
+        Password
+        <input
+          type="password"
+          formControlName="password"
+          placeholder="secret123"
+          autocomplete="new-password"
+        />
+      </label>
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <small>Password must be at least 6 characters.</small>
+      }
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+      @if (success()) {
+        <p class="success">{{ success() }}</p>
+      }
+
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Creating account...' : 'Create account' }}
+      </button>
+
+      <p class="switch">Already registered? <a routerLink="/login">Sign in</a></p>
+    </form>
+  </section>
+</main>
